@@ -39,9 +39,16 @@ def parse_sessions(root: Path) -> ParsedUsage:
     sorted file order, or later in the same file - is recognized and skipped
     rather than double-counted.
     """
+    if not root.is_dir():
+        raise ValueError(f"session logs path is not an existing directory: {root}")
+
+    paths = sorted(root.glob("**/*.jsonl"))
+    if not paths:
+        raise ValueError(f"session logs directory contains no .jsonl files: {root}")
+
     result = ParsedUsage()
     seen_fingerprints: set[tuple[str, int, int, int, int, int, int]] = set()
-    for path in sorted(root.glob("**/*.jsonl")):
+    for path in paths:
         _parse_file(path, result, seen_fingerprints)
     return result
 

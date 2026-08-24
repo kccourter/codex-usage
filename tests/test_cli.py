@@ -50,6 +50,33 @@ def test_malformed_ccusage_spec_returns_error(tmp_path: Path) -> None:
     assert exit_code == 2
 
 
+def test_missing_sessions_directory_returns_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    ccusage_path = tmp_path / "kc-ccusage.json"
+    ccusage_path.write_text('{"daily": [], "totals": {"costUSD": 0, "totalTokens": 0}}')
+    out_path = tmp_path / "out.xlsx"
+
+    exit_code = main(
+        [
+            "--sessions",
+            str(tmp_path / "wrong-name"),
+            "--label",
+            "kc",
+            "--ccusage",
+            f"kc={ccusage_path}",
+            "--out",
+            str(out_path),
+        ]
+    )
+
+    captured = capsys.readouterr()
+    assert exit_code == 2
+    assert "session logs path is not an existing directory" in captured.err
+    assert "Wrote" not in captured.out
+    assert not out_path.exists()
+
+
 def test_end_to_end_writes_workbook(tmp_path: Path) -> None:
     sessions_dir = tmp_path / "sessions" / "2026" / "08" / "24"
     sessions_dir.mkdir(parents=True)
